@@ -28,3 +28,14 @@ for d, k in [('mdpi',1),('hdpi',1.5),('xhdpi',2),('xxhdpi',3),('xxxhdpi',4)]:
     m = res/f'mipmap-{d}'
     size(rounded, m/'ic_launcher.png', int(48*k)); size(circle, m/'ic_launcher_round.png', int(48*k)); size(fg, m/'ic_launcher_foreground.png', int(108*k))
 shutil.rmtree(tmp)
+
+# Splash screens: the icon centred on white, in every size Android already has.
+tmp.mkdir(exist_ok=True)
+tile = render('tile', '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><image href="data:image/svg+xml;base64,' + __import__('base64').b64encode(full.encode()).decode() + '" width="1024" height="1024"/></svg>')
+for splash in res.glob('drawable*/splash.png'):
+    info = subprocess.run(['sips','-g','pixelWidth','-g','pixelHeight',str(splash)],capture_output=True,text=True,check=True).stdout
+    w = int(re.search(r'pixelWidth: (\d+)', info)[1]); h = int(re.search(r'pixelHeight: (\d+)', info)[1])
+    side = int(min(w, h) * 0.34)
+    size(tile, splash, side)
+    subprocess.run(['sips','-p',str(h),str(w),'--padColor','FFFFFF',str(splash)],check=True,capture_output=True)
+shutil.rmtree(tmp)
